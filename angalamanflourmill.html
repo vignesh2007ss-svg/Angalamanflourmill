@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Angalaman Flour Mill - Multi-Language</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif;}
+    body{background:#f7f7f7;color:#222;}
+    header{background:#0f172a;color:white;padding:15px 20px;position:sticky;top:0;z-index:1000;}
+    .nav{display:flex;justify-content:space-between;align-items:center;max-width:1100px;margin:auto;}
+    .cart-count{background:#fbbf24;color:black;padding:6px 12px;border-radius:20px;font-weight:bold;}
+    
+    /* Hero & Language Header */
+    .hero{background:linear-gradient(to right,#0f172a,#1e293b);color:white;padding:30px 20px;text-align:center;}
+    .lang-header { background: #fff; padding: 15px; border-bottom: 1px solid #ddd; display: flex; justify-content: center; gap: 10px; position: sticky; top: 55px; z-index: 999; }
+
+    section{max-width:1100px;margin:auto;padding:25px 20px;}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:15px;}
+    .card{background:white;padding:15px;border-radius:16px;box-shadow:0px 5px 15px rgba(0,0,0,0.08);text-align:center;}
+    .price{color:#16a34a;font-weight:bold;margin:8px 0;}
+    .btn{width:100%;padding:10px;border:none;border-radius:10px;cursor:pointer;font-weight:bold;}
+    .btn-add{background:#0f172a;color:white;}
+    
+    .cart-box{background:white;padding:18px;border-radius:16px;box-shadow:0px 5px 15px rgba(0,0,0,0.08);}
+    .cart-item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #eee;}
+    
+    /* Red +/- Buttons */
+    .qty-controls{display:flex;align-items:center;gap:8px;}
+    .qty-btn {
+      width: 32px; height: 32px; border-radius: 6px; border: none;
+      background: #ef4444; color: white; font-weight: bold; font-size: 18px;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .remove-btn{background:#4b5563;color:white;padding:6px 10px;border-radius:6px;font-size:11px;border:none;cursor:pointer;}
+
+    .total-box{margin-top:15px;background:#f1f5f9;padding:15px;border-radius:12px;line-height:1.8;}
+    
+    .selector-container { display: flex; gap: 10px; justify-content: center;}
+    .toggle-btn {
+      padding: 10px 15px; border: 2px solid #ddd; border-radius: 10px;
+      cursor: pointer; background: white; font-weight: bold; font-size: 14px;
+    }
+    .toggle-btn.active { border-color: #fbbf24; background: #fbbf24; color: black; }
+    .toggle-btn.pay-active { border-color: #0f172a; background: #0f172a; color: white; }
+
+    #online-payment-area { display: none; margin-top: 15px; padding: 15px; background: #fff; border: 1px solid #ddd; border-radius: 15px; text-align: center;}
+    #qrcode { display: flex; justify-content: center; margin: 15px 0; }
+    .btn-pay-link { display: inline-block; background: #1d4ed8; color: white; padding: 10px 15px; text-decoration: none; border-radius: 8px; font-weight: bold; margin-top: 10px;}
+
+    form input, form textarea{width:100%;padding:12px;margin-top:10px;border-radius:10px;border:1px solid #ddd;outline:none;}
+    .btn-green{background:#16a34a;color:white;margin-top:10px;}
+    .btn-whatsapp{background:#25D366;color:white;margin-top:15px;font-size:16px;}
+    footer{background:#0f172a;color:white;text-align:center;padding:15px;margin-top:20px;}
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <div class="logo">Angalaman Flour Mill</div>
+    <div class="cart-count"><span data-lang="items">Items</span>: <span id="cartCount">0</span></div>
+  </div>
+</header>
+
+<div class="lang-header">
+  <div id="lang-en" class="toggle-btn active" onclick="setLanguage('en')">English</div>
+  <div id="lang-ta" class="toggle-btn" onclick="setLanguage('ta')">தமிழ்</div>
+</div>
+
+<div class="hero">
+  <h1 data-lang="heroTitle">Order Flour & Masala</h1>
+  <p data-lang="heroSub">Choose items and pay via WhatsApp.</p>
+</div>
+
+<section>
+  <div class="grid" id="productGrid"></div>
+</section>
+
+<section>
+  <h2 data-lang="cartSummary">Cart Summary</h2>
+  <div class="cart-box">
+    <div id="cartItems"></div>
+    <div class="total-box">
+      <p><span data-lang="subtotal">Subtotal</span>: ₹<span id="cartSubtotal">0</span></p>
+      <p><span data-lang="delivery">Delivery</span>: ₹<span id="deliveryCharge">0</span></p>
+      <hr style="margin:8px 0;">
+      <b style="font-size:18px;"><span data-lang="total">Total Payable</span>: ₹<span id="cartTotal">0</span></b>
+    </div>
+
+    <div class="selector-container" id="paySelector" style="display:none; margin-top:15px;">
+      <div id="btn-online" class="toggle-btn pay-active" onclick="setPaymentMode('Online')">Online Pay</div>
+      <div id="btn-cod" class="toggle-btn" onclick="setPaymentMode('COD')">Cash on Delivery</div>
+    </div>
+
+    <div id="online-payment-area">
+      <p><b data-lang="qrMsg">Scan QR or Click Link</b></p>
+      <div id="qrcode"></div>
+      <a href="#" id="directPayLink" class="btn-pay-link" data-lang="payBtn">Click to Pay</a>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2 data-lang="delDetails">Delivery Details</h2>
+  <div class="cart-box">
+    <form onsubmit="checkoutWhatsApp(event)">
+      <input type="text" id="custName" placeholder="Customer Name" required>
+      <input type="tel" id="custPhone" placeholder="Phone Number" required>
+      <textarea id="custAddress" placeholder="Full Delivery Address" required></textarea>
+      <button type="button" class="btn btn-green" onclick="getLiveLocation()" data-lang="locBtn">📍 Capture Live Location</button>
+      <input type="text" id="liveLocation" placeholder="Location link" readonly>
+      <textarea id="extraMsg" placeholder="Notes (Optional)"></textarea>
+      <button type="submit" class="btn btn-whatsapp" data-lang="orderBtn">Place Order on WhatsApp</button>
+    </form>
+  </div>
+</section>
+
+<footer><p>© 2026 Angalaman Flour Mill | 9345952940</p></footer>
+
+<script>
+  const OWNER_WHATSAPP = "919345952940";
+  const SHOP_NAME = "Angalaman Flour Mill";
+  const UPI_ID = "9345952940@pthdfc";
+  const DELIVERY_FEE = 40;
+
+  const translations = {
+    en: {
+      items: "Items", heroTitle: "Order Flour & Masala", heroSub: "Choose items and pay via WhatsApp.",
+      cartSummary: "Cart Summary", subtotal: "Subtotal", delivery: "Delivery",
+      total: "Total Payable", qrMsg: "Scan QR or Click Link", payBtn: "Click to Pay", delDetails: "Delivery Details",
+      locBtn: "📍 Capture Live Location", orderBtn: "Place Order on WhatsApp", empty: "Cart is empty."
+    },
+    ta: {
+      items: "பொருட்கள்", heroTitle: "மாவு மற்றும் மசாலா", heroSub: "பொருட்களைத் தேர்ந்தெடுத்து வாட்ஸ்அப் மூலம் பணம் செலுத்துங்கள்.",
+      cartSummary: "கூடை விவரம்", subtotal: "விலை", delivery: "டெலிவரி கட்டணம்",
+      total: "மொத்த தொகை", qrMsg: "QR-ஐ ஸ்கேன் செய்யவும்", payBtn: "பணம் செலுத்த கிளிக் செய்க", delDetails: "டெலிவரி விவரங்கள்",
+      locBtn: "📍 இருப்பிடத்தைப் பிடிக்கவும்", orderBtn: "வாட்ஸ்அப் மூலம் ஆர்டர் செய்க", empty: "கூடை காலியாக உள்ளது."
+    }
+  };
+
+  const products = [
+    { id: 1, nameEn: "Wheat Flour (1KG)", nameTa: "கோதுமை மாவு (1KG)", price: 60 },
+    { id: 2, nameEn: "Ragi Flour (1KG)", nameTa: "ராகி மாவு (1KG)", price: 60 },
+    { id: 3, nameEn: "Chilli Powder (250g)", nameTa: "மிளகாய் தூள் (250g)", price: 80 },
+    { id: 4, nameEn: "Malli Powder (250g)", nameTa: "மல்லித் தூள் (250g)", price: 70 },
+    { id: 5, nameEn: "Kari Masala (250g)", nameTa: "கறி மசாலா (250g)", price: 90 },
+    { id: 6, nameEn: "Sambar Powder (250g)", nameTa: "சாம்பார் தூள் (250g)", price: 90 }
+  ];
+
+  let cart = {};
+  let currentLang = 'en';
+  let qrcode = new QRCode(document.getElementById("qrcode"), { width: 160, height: 160 });
+  let paymentMode = "Online";
+
+  function setLanguage(lang) {
+    currentLang = lang;
+    document.getElementById('lang-en').classList.toggle('active', lang === 'en');
+    document.getElementById('lang-ta').classList.toggle('active', lang === 'ta');
+    document.querySelectorAll('[data-lang]').forEach(el => { el.innerText = translations[lang][el.getAttribute('data-lang')]; });
+    renderProducts(); renderCart();
+  }
+
+  function renderProducts(){
+    const grid = document.getElementById("productGrid");
+    grid.innerHTML = "";
+    products.forEach(p => {
+      let div = document.createElement("div"); div.className = "card";
+      div.innerHTML = `<h3>${currentLang === 'en' ? p.nameEn : p.nameTa}</h3><div class="price">₹${p.price}</div><button class="btn btn-add" onclick="addToCart(${p.id})">${currentLang === 'en' ? 'Add to Cart' : 'சேர்க்க'}</button>`;
+      grid.appendChild(div);
+    });
+  }
+
+  function addToCart(id){
+    if(cart[id]) cart[id].qty++;
+    else { const p = products.find(x => x.id === id); cart[id] = {...p, qty: 1}; }
+    renderCart();
+  }
+
+  function updateQty(id, change){
+    cart[id].qty += change;
+    if(cart[id].qty <= 0) delete cart[id];
+    renderCart();
+  }
+
+  function setPaymentMode(mode){
+    paymentMode = mode;
+    document.getElementById('btn-online').classList.toggle('pay-active', mode === 'Online');
+    document.getElementById('btn-cod').classList.toggle('pay-active', mode === 'COD');
+    document.getElementById("online-payment-area").style.display = (mode === 'Online') ? 'block' : 'none';
+  }
+
+  function renderCart(){
+    const itemsDiv = document.getElementById("cartItems");
+    let subtotal = 0, count = 0; itemsDiv.innerHTML = "";
+    Object.values(cart).forEach(item => {
+      subtotal += (item.price * item.qty); count += item.qty;
+      itemsDiv.innerHTML += `<div class="cart-item"><div><b>${currentLang === 'en' ? item.nameEn : item.nameTa}</b><br>₹${item.price * item.qty}</div><div class="qty-controls"><button class="qty-btn" onclick="updateQty(${item.id}, -1)">-</button><span>${item.qty}</span><button class="qty-btn" onclick="updateQty(${item.id}, 1)">+</button><button class="remove-btn" onclick="updateQty(${item.id}, -${item.qty})">X</button></div></div>`;
+    });
+
+    if(count > 0) {
+      let finalTotal = subtotal + DELIVERY_FEE;
+      document.getElementById("cartSubtotal").innerText = subtotal;
+      document.getElementById("deliveryCharge").innerText = DELIVERY_FEE;
+      document.getElementById("cartTotal").innerText = finalTotal;
+      document.getElementById("cartCount").innerText = count;
+      document.getElementById("paySelector").style.display = "flex";
+      let upiLink = `upi://pay?pa=${UPI_ID}&pn=${encodeURIComponent(SHOP_NAME)}&am=${finalTotal}&cu=INR`;
+      qrcode.clear(); qrcode.makeCode(upiLink);
+      document.getElementById("directPayLink").href = upiLink;
+      document.getElementById("online-payment-area").style.display = (paymentMode === 'Online') ? 'block' : 'none';
+    } else {
+      document.getElementById("cartSubtotal").innerText = "0"; document.getElementById("deliveryCharge").innerText = "0"; document.getElementById("cartTotal").innerText = "0"; document.getElementById("cartCount").innerText = "0";
+      document.getElementById("paySelector").style.display = "none"; document.getElementById("online-payment-area").style.display = "none";
+      itemsDiv.innerHTML = translations[currentLang].empty;
+    }
+  }
+
+  function getLiveLocation(){
+    navigator.geolocation.getCurrentPosition(function(pos){
+      document.getElementById("liveLocation").value = `https://www.google.com/maps?q=${pos.coords.latitude},${pos.coords.longitude}`;
+      alert(currentLang === 'en' ? "Location Captured!" : "இருப்பிடம் பிடிக்கப்பட்டது!");
+    });
+  }
+
+  function checkoutWhatsApp(event){
+    event.preventDefault(); if(Object.keys(cart).length === 0) { alert(translations[currentLang].empty); return; }
+    let subtotal = 0, orderMsg = "";
+    Object.values(cart).forEach(item => { subtotal += (item.price * item.qty); orderMsg += `- ${item.nameEn} x ${item.qty} = ₹${item.price * item.qty}%0A`; });
+    let total = subtotal + DELIVERY_FEE;
+    let upiLink = `upi://pay?pa=${UPI_ID}&pn=${encodeURIComponent(SHOP_NAME)}&am=${total}&cu=INR`;
+    let text = `*New Order: ${SHOP_NAME}*%0A👤 Name: ${document.getElementById("custName").value}%0A📞 Phone: ${document.getElementById("custPhone").value}%0A🛒 *Items:*%0A${orderMsg}🚚 Delivery: ₹${DELIVERY_FEE}%0A💰 *Total: ₹${total}*%0A💳 Payment: *${paymentMode}*%0A🏠 Address: ${document.getElementById("custAddress").value}%0A📍 Location: ${document.getElementById("liveLocation").value}%0A` + (paymentMode === 'Online' ? `📲 *Pay Link:* ${upiLink}%0A` : "") + `📝 Note: ${document.getElementById("extraMsg").value}`;
+    window.location.href = `https://wa.me/${OWNER_WHATSAPP}?text=${text}`;
+  }
+  renderProducts();
+</script>
+</body>
+</html>
